@@ -1,0 +1,82 @@
+.comment-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(480px, 100%);
+  margin: 20px auto;
+}
+.comment-box input,
+.comment-box textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-bottom: 2px solid #765548;
+  background: #FFF8E9;
+  color: #17243A;
+}
+.comment-box textarea {
+  line-height: 28px;
+  background-image: repeating-linear-gradient(transparent 0 27px, #cbb89a 27px 28px);
+}
+
+/* postcard */
+#comments p {
+  position: relative;
+  min-height: 120px;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 22px 90px 46px 18px;
+  color: #17243A;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: 8px solid transparent;
+  background:
+    linear-gradient(#FFF8E9, #FFF8E9) padding-box,
+    repeating-linear-gradient(45deg, #765548 0 12px, #FFF8E9 12px 20px, #203B5A 20px 32px, #FFF8E9 32px 40px) border-box;
+  box-shadow: 0 6px 12px rgba(0,0,0,.35);
+}
+
+/* stamp */
+#comments p::after {
+  content: "💌";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: #E8D8B8;
+  border: 3px dotted #765548;
+}
+
+/* delete button */
+#comments p button {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #B23A48;
+  border-radius: 50%;
+  background: transparent;
+  color: #B23A48;
+  cursor: pointer;
+}
+#comments p button:hover {
+  background: #B23A48;
+  color: #FFF8E9;
+}
+#comments p.new {
+  animation: floatIn .8s ease-out;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(40px) rotate(-3deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}

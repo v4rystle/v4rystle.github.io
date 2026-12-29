@@ -1,0 +1,325 @@
+
+/* ===== GENERAL ===== */
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    color: black;
+    background: #87CEEB url("background-light.jpg") center / cover no-repeat fixed;
+    zoom: 90%;
+}
+h1, h2, h3 { color: #1E3A5F; }
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #1E3A5F;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+button:hover { background: #87CEEB; color: #1E3A5F; }
+ 
+/* ===== NAVBAR ===== */
+.navbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: #1E3A5F;
+    position: relative;
+}
+.navbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -12px;
+    width: 100%;
+    height: 12px;
+    background: radial-gradient(circle at 10px 0, #1E3A5F 10px, transparent 10px) repeat-x;
+    background-size: 20px 12px;
+}
+.navbar h2 { margin: 0; 
+color: white; 
+font-size: 24px; 
+}
+.nav-links { 
+display: flex; 
+flex-wrap: wrap;
+align-items: center; 
+gap: 8px; 
+}
+.nav-links button { 
+background: transparent; 
+font-size: 16px; 
+padding: 10px 14px; 
+}
+.nav-links button:hover { 
+color: #FFD966;
+}
+#demo { 
+color: #FAEBD7; 
+ font-size: 13px; 
+}
+ 
+/* Dropdown menu */
+.dropdown { position: relative; }
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 190px;
+    background: #1E3A5F;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+}
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content { display: block; }
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    color: white;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.dropdown-content a:hover { background: #2F5380; color: #FFD966; }
+ 
+/* ===== BANNER, SECTIONS, FOOTER ===== */
+.hero {
+    margin: 30px;
+    padding: 20px 20px 100px;
+    border-radius: 15px;
+    background: url("banner.jpg") center / cover no-repeat;
+    color: white;
+    text-align: center;
+}
+.hero h1 { color: white; }
+.hero p { font-size: 22px; }
+.container { width: 95%; max-width: 1400px; margin: auto; }
+.section {
+    margin: 20px;
+    padding: 25px;
+    border-radius: 12px;
+    background: #D6EBFA;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: 0.3s;
+}
+.section:hover { transform: translateY(-5px); }
+.section h2 { font-size: 28px; }
+.section h3 { font-size: 22px; }
+.section p, .section li { font-size: 18px; line-height: 1.6; }
+.more-about { text-align: center; margin: 20px 0 10px; }
+footer { padding: 20px; background: #1E3A5F; color: white; text-align: center; }
+.shake { animation: shake 0.5s; }
+@keyframes shake {
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+ 
+/* ===== PORTFOLIO ===== */
+.animal-card { display: flex; align-items: center; gap: 30px; }
+.animal-card img { width: 200px; height: 200px; object-fit: cover; border-radius: 15px; }
+#contact a {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #1E3A5F;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+ 
+/* ===== PROFILE ===== */
+.profile-row { display: flex; gap: 20px; }
+.profile-row .section { flex: 1; min-width: 0; }
+.about-content { display: flex; align-items: center; gap: 20px; }
+.about-photo { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+ 
+/* Hobby and social cards */
+.hobby-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.hobby-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border: 2px solid #87CEEB;
+    border-radius: 12px;
+    background: #E3F2FD;
+    transition: 0.3s;
+}
+#hobby ul {
+    display: block;
+    margin-left: 60px;
+    padding-left: 0;
+}
+
+#hobby li {
+    border: none;
+    padding: 0;
+    background: none;
+}
+.hobby-card:hover { transform: translateY(-8px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2); }
+.hobby-card img { width: 100%; max-width: 300px; height: 220px; object-fit: cover; border-radius: 12px; }
+ 
+#socials .hobby-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#socials .hobby-card { flex-direction: column; gap: 8px; text-align: center; }
+#socials .image-link { width: 100%; max-width: 200px; }
+#socials img { display: block; height: 170px; }
+#socials h3 { margin: 0; font-size: 16px; }
+ 
+#music iframe { display: block; width: 100%; }
+ 
+/* Skills list and table */
+#skills ol { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style-position: inside; }
+#skills li { padding: 4px 18px; border: 2px solid #52799E; border-radius: 20px; }
+.skill-table { width: 100%; border-collapse: collapse; }
+.skill-table th, .skill-table td { padding: 12px; border: 2px solid #52799E; text-align: left; }
+.skill-table th:first-child { width: 30%; }
+ 
+/* ===== MAIN PAGE ===== */
+.bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.welcome {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    min-height: 100vh;
+    padding: 0 20px;
+    box-sizing: border-box;
+    text-align: center;
+}
+body .welcome h1 { color: white; font-size: 48px; text-shadow: 0 3px 6px black; }
+.explore {
+    padding: 14px 36px;
+    border-radius: 30px;
+    background: #1E3A5F;
+    color: white;
+    font: bold 22px monospace;
+    text-decoration: none;
+    animation: float 2.5s ease-in-out infinite;
+}
+.explore:hover { background: #ffd966; color: #1E3A5F; animation-play-state: paused; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+
+ 
+/* ===== DARK MODE ===== */
+body.dark-mode 
+{ background-color: #101C2C; 
+background-image: url("background-dark.jpg"); 
+color: white; 
+}
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3 { 
+color: white; 
+}
+body.dark-mode .navbar, body.dark-mode .dropdown-content, body.dark-mode footer { 
+background-color: #0B1422; 
+}
+body.dark-mode .navbar::after { 
+background-image: radial-gradient(circle at 10px 0, #0B1422 10px, transparent 10px); 
+}
+body.dark-mode .section { 
+background: #243B55; 
+}
+body.dark-mode .hobby-card { 
+background: #304B68; border-color: #52799E; 
+}
+body.dark-mode #contact a { 
+background: #87CEEB; color: #101C2C; 
+}
+ 
+
+
+/* ===== TABLET ===== */
+@media (max-width: 900px) {
+    #hobbies .hobby-card { flex-direction: column; text-align: center; }
+    #socials .hobby-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+ 
+/* ===== PHONE ===== */
+@media (max-width: 600px) {
+    .navbar, .profile-row, .about-content, .animal-card { flex-direction: column; text-align: center; }
+    .nav-links { justify-content: center; }
+    .hero { margin: 15px; padding: 35px 15px; }
+    .hero h1 { font-size: 30px; }
+    .container { width: 100%; }
+    .section { margin: 15px; padding: 20px; }
+    .hobby-grid, #socials .hobby-grid { grid-template-columns: 1fr; }
+    body .welcome h1 { font-size: 30px; }
+}
+/* ===== GALLERY CARDS (responsive_cards.html) ===== */
+h1, h2 { font-weight: bold;}
+
+/* normal colours */
+body .card.card-blue   { background-color: #6699CC; color: #212529; }
+body .card.card-pink   { background-color: #72A0C1; color: #212529; }
+body .card.card-purple { background-color: #6082B6; color: #212529; }
+
+/* lighter colours on hover */
+body .card.card-blue:hover   { background-color: #e7f1ff; }
+body .card.card-pink:hover   { background-color: #fcebfd; }
+body .card.card-purple:hover { background-color: #f0ebf8; }
+
+.card img { height: 250px; object-fit: cover; }
+/* GALLERY: title and button follow the mode */
+#gallery .gallery-title,
+#gallery .back-btn {
+    display: inline-block;
+    background: #D6EBFA;
+    color: #1E3A5F;
+    padding: 10px 28px;
+    border-radius: 20px;
+    text-decoration: none;
+}
+.card h3 , 
+.card p {
+    font-weight: bold;
+}
+#gallery.dark-mode .gallery-title,
+#gallery.dark-mode .back-btn {
+    background: #243B55;
+    color: white;
+}
+
+#gallery .back-btn:hover {
+    background: #9ec5fe;
+    color: #1E3A5F;
+}
+.card {
+    transition: transform 0.3 ease, box-shadow 0.3 ease;
+}
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px); 
+    } 
+    50% {
+        transform: translateY(-6px);
+    }
+}
+.card {
+    animation: float 3s ease-in-out infinite;
+}
+/* GALLERY TITLE: stitched style */
+#gallery .gallery-title,
+#gallery.dark-mode .gallery-title {
+    background: none;
+    color: white;
+    padding: 0 10px 10px;
+    border-radius: 0;
+    border-bottom: 4px dashed #FFD966;
+    text-shadow: 3px 3px 0 #1E3A5F;
+    font-size: 48px;
+}
+
+@media (max-width: 600px) {
+    #gallery .gallery-title { font-size: 32px; }
+}

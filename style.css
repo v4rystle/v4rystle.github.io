@@ -1,0 +1,744 @@
+/* =================================
+   SARV'S SPACE - MAIN CSS
+================================= */
+
+
+/* 1. GENERAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* 2. BACKGROUND VIDEO */
+
+.bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+
+/* 3. DENIM WELCOME BOX */
+
+.welcome {
+    width: 650px;
+    max-width: 90%;
+    min-height: 400px;
+    padding: 45px;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    background-color: #203B5A;
+
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,0.04) 0px,
+            transparent 2px,
+            transparent 4px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(10,25,45,0.12) 0px,
+            transparent 2px,
+            transparent 4px
+        );
+
+    border: 3px solid #172B43;
+    border-radius: 15px;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.4),
+        inset 0 0 15px rgba(255,255,255,0.04);
+
+    animation: floatBox 3s ease-in-out infinite;
+}
+
+
+/* 4. INNER DENIM STITCHES */
+
+.welcome::before {
+    content: "";
+    position: absolute;
+
+    top: 13px;
+    left: 13px;
+    right: 13px;
+    bottom: 13px;
+
+    border: 2px dashed #E8D8B8;
+    border-radius: 8px;
+
+    pointer-events: none;
+}
+
+
+/* 5. SMALL WELCOME TEXT */
+
+.welcome-small {
+    position: relative;
+    z-index: 1;
+
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: bold;
+
+    letter-spacing: 5px;
+    color: #E8D8B8;
+
+    margin-bottom: 15px;
+}
+
+
+/* 6. MAIN WEBSITE TITLE */
+
+.welcome h1 {
+    position: relative;
+    z-index: 1;
+
+    font-family: Georgia, serif;
+    font-size: 52px;
+    font-weight: normal;
+
+    color: #FFF8E9;
+    margin-bottom: 30px;
+
+    text-shadow:
+        2px 2px 8px rgba(0,0,0,0.3);
+}
+
+
+/* 7. EXPLORE BUTTON */
+
+.explore {
+    position: relative;
+    z-index: 1;
+
+    display: inline-block;
+
+    text-decoration: none;
+    color: white;
+
+    background-color: #765548;
+
+    padding: 14px 35px;
+    border-radius: 30px;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+
+    transition: 0.3s ease;
+}
+
+
+/* 8. BUTTON HOVER EFFECT */
+
+.explore:hover {
+    background-color: #A47C68;
+    transform: scale(1.05);
+}
+
+
+/* 9. FLOATING ANIMATION */
+
+@keyframes floatBox {
+
+    0% {
+        transform: translate(-50%, -50%);
+    }
+
+    50% {
+        transform: translate(-50%, -55%);
+    }
+
+    100% {
+        transform: translate(-50%, -50%);
+    }
+
+}
+
+
+/* 10. HOMEPAGE RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .welcome {
+        width: 90%;
+        min-height: 350px;
+        padding: 35px 25px;
+    }
+
+    .welcome-small {
+        font-size: 11px;
+        letter-spacing: 4px;
+    }
+
+    .welcome h1 {
+        font-size: 34px;
+    }
+
+    .explore {
+        font-size: 16px;
+        padding: 12px 28px;
+    }
+
+}
+
+
+/* =================================
+   RESUME PAGE CSS
+================================= */
+
+
+/* 11. RESUME BACKGROUND - DARK MODE */
+
+.resume-page {
+    min-height: 100vh;
+    overflow: auto;
+
+    font-family: sans-serif;
+
+    background-color: #17243A;
+
+    background-image: url("dark-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: white;
+}
+
+
+/* 12. RESUME BACKGROUND - LIGHT MODE */
+
+.resume-page.light-mode {
+
+    background-color: #F5EEDC;
+
+    background-image: url("light-background.jpg");
+
+    color: #252525;
+
+}
+
+
+/* 13. THEME BUTTON */
+
+.theme-toggle {
+
+    position: absolute;
+
+    top: 25px;
+    right: 25px;
+
+    padding: 12px 20px;
+
+    border: 2px solid #E8D8B8;
+    border-radius: 25px;
+
+    background-color: #203B5A;
+    color: white;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+}
+
+.theme-toggle:hover {
+
+    background-color: #765548;
+
+    transform: scale(1.05);
+
+}
+
+
+/* 14. RESUME INTRODUCTION */
+
+.resume-container {
+
+    text-align: center;
+
+    padding: 180px 20px 50px;
+
+}
+
+.resume-container h1 {
+
+    font-family: sans-serif;
+
+    font-size: 45px;
+
+    margin-bottom: 20px;
+
+}
+
+.resume-container p {
+
+    font-size: 18px;
+
+}
+
+
+/* 15. RESUME RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .resume-container {
+
+        padding-top: 150px;
+
+    }
+
+    .resume-container h1 {
+
+        font-size: 32px;
+
+    }
+
+    .resume-container p {
+
+        font-size: 16px;
+
+    }
+
+    .theme-toggle {
+
+        top: 15px;
+        right: 15px;
+
+    }
+
+}
+
+/* =================================
+   RESUME PAGE - DARK MODE
+================================= */
+
+.resume-page {
+    min-height: 100vh;
+    overflow: auto;
+    font-family: Arial, Helvetica, sans-serif;
+
+    background-color: #17243A;
+    background-image: url("dark-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: white;
+}
+
+
+/* =================================
+   RESUME PAGE - LIGHT MODE
+================================= */
+
+.resume-page.light-mode {
+    background-color: #F5EEDC;
+    background-image: url("light-background.jpg");
+
+    color: #252525;
+}
+
+
+/* =================================
+   THEME BUTTON
+================================= */
+
+.theme-toggle {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+
+    padding: 15px 25px;
+
+    border: 2px solid #E8D8B8;
+    border-radius: 30px;
+
+    background-color: #203B5A;
+    color: white;
+
+    font-size: 16px;
+    cursor: pointer;
+}
+
+
+/* LIGHT MODE BUTTON APPEARANCE */
+
+.resume-page.light-mode .theme-toggle {
+    background-color: #F5EEDC;
+    color: #203B5A;
+    border-color: #203B5A;
+}
+
+
+/* =================================
+   INTRODUCTION
+================================= */
+
+.resume-container {
+    text-align: center;
+    padding: 180px 20px 50px;
+}
+
+.resume-container h1 {
+    font-family: sans-serif;
+    font-size: 45px;
+    margin-bottom: 20px;
+}
+
+.resume-container p {
+    font-size: 18px;
+}
+
+
+/* =================================
+   NAVIGATION BAR
+================================= */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 15px 25px;
+    background-color: #203B5A;
+    border-bottom: 2px dashed #E8D8B8;
+}
+
+.nav-logo {
+    font-family: sans-serif;
+    font-size: 22px;
+    color: #FFF8E9;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: #E8D8B8;
+    text-decoration: none;
+}
+
+.nav-links a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.navbar .theme-toggle {
+    position: static;
+    padding: 10px 18px;
+    font-size: 14px;
+}
+
+.resume-container {
+    padding-top: 80px;
+}
+
+.resume-section {
+    padding: 80px 20px;
+    scroll-margin-top: 90px;
+}
+
+.resume-section h2 {
+    font-family: sans-serif;
+    margin-bottom: 15px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .resume-section {
+        scroll-margin-top: 170px;
+    }
+}
+
+
+/* LIGHT MODE NAVIGATION BAR */
+
+.resume-page.light-mode .navbar {
+    background-color: #F5EEDC;
+    border-bottom-color: #203B5A;
+}
+
+.resume-page.light-mode .nav-logo,
+.resume-page.light-mode .nav-links a {
+    color: #203B5A;
+}
+
+.resume-page.light-mode .nav-links a:hover {
+    color: #765548;
+}
+
+
+/* =================================
+   ROAMING STARS
+================================= */
+
+.stars span {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    color: #FFF8E9;
+    text-shadow: 0 0 8px #E8D8B8;
+    animation: roam 18s ease-in-out infinite alternate;
+}
+
+.stars span:nth-child(1) { top: 15%; left: 8%;  font-size: 22px; }
+.stars span:nth-child(2) { top: 70%; left: 12%; font-size: 14px; animation-duration: 23s; animation-delay: -5s; }
+.stars span:nth-child(3) { top: 30%; left: 85%; font-size: 18px; animation-duration: 20s; animation-delay: -9s; }
+.stars span:nth-child(4) { top: 80%; left: 78%; font-size: 24px; animation-duration: 26s; animation-delay: -3s; }
+.stars span:nth-child(5) { top: 50%; left: 45%; font-size: 12px; animation-duration: 30s; animation-delay: -14s; }
+.stars span:nth-child(6) { top: 20%; left: 60%; font-size: 16px; animation-duration: 24s; animation-delay: -11s; }
+.stars span:nth-child(7) { top: 60%; left: 30%; font-size: 20px; animation-duration: 28s; animation-delay: -7s; }
+
+.resume-page.light-mode .stars span {
+    color: #203B5A;
+    text-shadow: 0 0 8px #FFFFFF;
+}
+
+@keyframes roam {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+    33%  { transform: translate(8vw, -10vh) rotate(90deg); opacity: 1; }
+    66%  { transform: translate(-6vw, 8vh) rotate(180deg); opacity: 0.6; }
+    100% { transform: translate(5vw, 5vh) rotate(270deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stars span { animation: none; }
+}
+
+/* NOTEPAD PAPERS */
+.paper {
+    position: relative;
+    width: 320px;
+    max-width: 90%;
+    min-height: 400px;
+    padding: 70px 28px 30px;
+    background: #E4E0D6;
+    color: #252525;
+    box-shadow: 3px 6px 14px rgba(0,0,0,0.4);
+    scroll-margin-top: 100px;
+    transition: transform 0.3s;
+}
+/* holes at the top */
+.paper::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    right: 18px;
+    height: 18px;
+    background: repeating-linear-gradient(90deg, #203B5A 0 14px, transparent 14px 38px);
+}
+.paper h2 { font-family: Georgia, serif; margin-bottom: 18px; color: #203B5A; }
+.resume-container .paper p { font-size: 16px; line-height: 1.6; }
+ 
+.stack { display: flex; justify-content: center; margin: 45px 0 70px; }
+.front { transform: rotate(-5deg); z-index: 2; }
+.back  { transform: rotate(6deg); margin: 35px 0 0 -60px; z-index: 1; }
+.back:hover, .back:focus, .back:target { z-index: 3; transform: rotate(0deg) scale(1.03); }
+ 
+.more { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+.more .paper { width: 250px; min-height: 260px; transform: rotate(2deg); }
+.more .paper:nth-child(2) { transform: rotate(-2deg); }
+ 
+@media (max-width: 700px) {
+    .stack { flex-direction: column; align-items: center; }
+    .back { margin: -20px 0 0; padding-left: 28px; }
+}
+ 
+
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap");
+/* POSTAGE STAMPS */
+.stamps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 45px;
+    max-width: 1000px;
+    margin: 45px auto;
+}
+.stamp {
+    width: 280px;
+    max-width: 100%;
+    display: flex;
+    scroll-margin-top: 100px;
+    transition: transform 0.3s;
+    /* holes on top and bottom */
+    mask:
+        radial-gradient(circle at 50% 0, transparent 6px, #000 6.5px) top / 20px 51% repeat-x,
+        radial-gradient(circle at 50% 100%, transparent 6px, #000 6.5px) bottom / 20px 51% repeat-x;
+}
+.stamp-inner {
+    flex: 1;
+    min-height: 320px;
+    padding: 35px 25px;
+    background: #F8F6F0;
+    color: #252525;
+    /* holes on left and right */
+    mask:
+        radial-gradient(circle at 0 50%, transparent 6px, #000 6.5px) left / 51% 20px repeat-y,
+        radial-gradient(circle at 100% 50%, transparent 6px, #000 6.5px) right / 51% 20px repeat-y;
+}
+.stamp h2 { font-family: Georgia, serif; color: #203B5A; margin-bottom: 18px; }
+.resume-container .stamp p { font-size: 16px; line-height: 1.6; }
+.stamp:nth-child(odd)  { transform: rotate(-2deg); }
+.stamp:nth-child(even) { transform: rotate(2deg); }
+.stamp:hover { transform: rotate(0deg) scale(1.04); }
+ 
+/* TWO BIG STAMPS + STAR BACKGROUND */
+.stamps { max-width: 1150px; align-items: stretch; }
+.stamp.big { width: 520px; }
+.stamp.big .stamp-inner { background: #D6EBFA; text-align: left; }
+.stamp h3 { color: #203B5A; margin: 18px 0 8px; }
+.about-row { display: flex; align-items: center; gap: 22px; }
+.about-row img { width: 170px; height: 170px; object-fit: cover; flex-shrink: 0; border-radius: 10px; }
+@media (max-width: 600px) { .about-row { flex-direction: column; } }
+ 
+/* PAGE LAYOUT */
+.stamps { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; max-width: 900px; padding: 0 10px; }
+.stamps .stamp.big { width: 100%; }
+.stamps .wide { grid-column: 1 / -1; }
+.stamps .stamp.big:not(:hover) { rotate: none; transform: none; }
+.stamps .stamp.big:hover { transform: scale(1.02); }
+.stamps .stamp.big .stamp-inner { min-height: 220px; }
+@media (max-width: 700px) { .stamps { grid-template-columns: 1fr; } }
+ 
+/* HOVER MOTION */
+.stamps .stamp.big:not(:hover):nth-child(odd)  { transform: rotate(-1.5deg); }
+.stamps .stamp.big:not(:hover):nth-child(even) { transform: rotate(1.5deg); }
+.stamps .stamp.big:hover { transform: translateY(-10px) rotate(0deg) scale(1.03); }
+ 
+/* FONT */
+body, body * {
+    font-family: "Roboto Mono", monospace !important;
+}
+ 
+/* HOBBY CARDS */
+.hobby {
+    padding: 18px;
+    margin-top: 14px;
+    border: 1px solid #9DB9D5;
+    border-radius: 10px;
+    color: #203B5A;
+    transition: translate 0.25s, box-shadow 0.25s;
+}
+.hobby:hover {
+    translate: 0 -5px;
+    box-shadow: 0 8px 14px rgba(32,59,90,0.25);
+}
+ 
+/* MOVIE TICKETS */
+.tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.ticket { display: flex; align-items: center; justify-content: center; min-height: 80px; padding: 8px; text-align: center; background: #FFF8E9; border: 2px dashed #765548; border-radius: 8px; transition: translate 0.25s; }
+.ticket:hover, .ticket:focus { translate: 0 -5px; }
+.ticket:hover span, .ticket:focus span { display: none; }
+.ticket:hover::after, .ticket:focus::after { content: attr(data-pick); }
+.stamp iframe { width: 100%; }
+ 
+/* ICON BESIDE TITLES */
+.stamp h2::before { content: ""; display: inline-block; width: 30px; height: 30px; margin-right: 12px; vertical-align: middle; background: url("icon.png") center / contain no-repeat; }
+ /* HOBBIES LOOK LIKE TICKETS */
+.hobby {
+    background: #FFF8E9;
+    border: 2px dashed #765548;
+    border-radius: 8px;
+    text-align: center;
+}
+/* SKILL BARS */
+.skill { margin-top: 18px; }
+.skill span { float: right; }
+.bar {
+    height: 14px;
+    margin-top: 6px;
+    background: #FFF8E9;
+    border: 1px solid #9DB9D5;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.bar i {
+    display: block;
+    height: 100%;
+    background: #203B5A;
+    border-radius: 10px;
+}
+/* NAV LINKS AS BUTTONS */
+.nav-links a {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 2px solid #E8D8B8;
+    border-radius: 30px;
+    color: #FFF8E9;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    background: #765548;
+    color: #FFF8E9;
+    text-decoration: none;
+    transform: scale(1.05);
+}
+
+/* light mode */
+.resume-page.light-mode .nav-links a {
+    border-color: #203B5A;
+}
+
+.resume-page.light-mode .nav-links a:hover {
+    color: #FFF8E9;
+}

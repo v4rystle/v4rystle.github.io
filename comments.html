@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comments</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="comments.css">
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body class="resume-page">
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">Sarv's Space</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="resume.html#about">About</a></li>
+      <li><a href="game.html">Games</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="assignment.html">Assignment</a></li>
+      <li><a href="comments.html">Comments</a></li>
+    </ul>
+    <button id="themeToggle" class="theme-toggle">Switch to Light Mode</button>
+  </nav>
+
+  <main class="resume-container">
+    <h1>Send a Postcard 💌</h1>
+    <h3>a message dawg</h3>
+    <div class="comment-box">
+      <input id="cname" placeholder="Your name" maxlength="30">
+      <textarea id="ctext" placeholder="Say something..." rows="4" maxlength="200"></textarea>
+      <button id="post" class="explore">Post</button>
+      <div id="comments"></div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="comments.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>

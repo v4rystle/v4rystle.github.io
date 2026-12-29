@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Personal Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+   
+    <nav class="navbar">
+        <h2>Sarv ˙⋆★</h2>
+
+        <div class="nav-links">
+            <div class="dropdown">
+                <button type="button" class="dropbtn">Menu ▾</button>
+                <div class="dropdown-content">
+                    <a href="index.html">Main Page</a>
+                    <a href="my_first_page.html">Home</a>
+                    <a href="#about">About Me</a>
+                    <a href="#education">Education</a>
+                    <a href="#skills">My Skills</a>
+                    <a href="#hobbies">Hobbies</a>
+                    <a href="#music">Music</a>
+                    <a href="#socials">Socials</a>
+                    <a href="#my-gallery">My Gallery</a>
+                </div>
+            </div>
+
+            <button onclick="showTime()">Show Date &amp; Time</button>
+            <span id="demo"></span>
+            <button onclick="showNotification()">Hello!</button>
+            <button onclick="toggleTheme()">Light/Dark Mode</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+    <h1>Sarvenaa Kanes</h1>
+    <p>Get to know me </p>
+</header>
+
+    <main class="container" id="card">
+
+       
+        <div class="profile-row">
+
+            <section class="section" id="about">
+                <h2>About Meˎˊ˗</h2>
+
+                <div class="about-content">
+                    <img src="sarvenaa.jpg" alt="My photo" class="about-photo">
+
+                    <div>
+                        <p>
+                            Hello! My name is Sarvenaa Kanes, but you can call me
+                            Sarv for short. I am currently a Semester 2 student
+                            at Politeknik METrO Kuala Lumpur.
+
+                            Born in Kuala Lumpur, I am the youngest of three
+                            siblings. I am a huge fan of Formula 1, K-pop,
+                            Marvel, movies, tech, music and many other things.
+                            I enjoy exploring new interests and learning
+                            something new every day!
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            
+            <section class="section" id="education">
+                <h2>My Education ✎ </h2>
+
+                <h3>Primary Education</h3>
+                <p>
+                    Sekolah Rendah Bandar Baru Sungai Buloh,
+                    School Prefect (Pengawas).
+                </p>
+
+                <h3>Secondary Education</h3>
+                <p>
+                    Sekolah Menengah Bandar Baru Sungai Buloh,
+                    School Prefect (Pengawas) and Peer Mentor
+                    Prefect (PRS).
+                </p>
+
+                <h3>Current Education</h3>
+                <p>
+                    Politeknik METrO Kuala Lumpur – Diploma in
+                    Information Technology (ongoing), Multimedia
+                    Club member.
+                </p>
+            </section>
+
+        </div>
+
+        
+        <section class="section" id="hobbies">
+            <h2>My Hobbies Galleries ٠࣪⭑</h2>
+
+            <div class="hobby-grid">
+
+                <div class="hobby-card">
+                    <img src="music.jpg" alt="Music">
+                    <h3>Music</h3>
+                    <p>I enjoy listening to my favourite songs and playlists.</p>
+                </div>
+
+                <div class="hobby-card">
+                    <img src="movies.jpg" alt="Movies">
+                    <h3>Movies</h3>
+                    <p>I love watching movies from marvel to horror movies.</p>
+                </div>
+
+                <div class="hobby-card">
+                    <img src="lego.jpg" alt="LEGO">
+                    <h3>LEGO</h3>
+                    <p>I enjoy building LEGO sets.</p>
+                </div>
+
+                <div class="hobby-card">
+                    <img src="drawing.jpg" alt="Drawing">
+                    <h3>Drawing</h3>
+                    <p>I enjoy drawing and love expressing my creativity.</p>
+                </div>
+
+            </div>
+        </section>
+
+  
+ <section class="section" id="skills">
+ <h2>My Skills </h2>
+
+    <ol>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+    </ol>
+
+    <table class="skill-table">
+        <tr><th>Skill</th><th>Proficiency</th></tr>
+        <tr>
+            <td>HTML</td>
+            <td>Intermediate</td>
+        </tr>
+        <tr>
+            <td>CSS</td>
+            <td>Intermediate</td>
+        </tr>
+        <tr>
+            <td>JavaScript</td>
+            <td>Beginner</td>
+        </tr>
+        <tr> 
+    </table>
+</section>
+        
+            <section class="section" id="music">
+            <h2>Music˖ ݁♬⋆</h2>
+            <p>My favourite songs and playlists.</p>
+
+            <iframe
+                src="https://open.spotify.com/embed/playlist/1yX60Iapp4f31cKikN10Jp?theme=0"
+                width="100%"
+                height="352"
+                style="border-radius: 12px;"
+                frameborder="0"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy">
+            </iframe>
+        </section>
+
+
+<section class="section" id="socials">
+    <h2>Socials⌯⌲</h2>
+
+    <div class="hobby-grid">
+        <div class="hobby-card">
+            <a class="image-link" href="mailto:sarvenaakanes@gmail.com">
+                <img src="email.jpg" alt="Email">
+            </a>
+            <h3>Email</h3>
+        </div>
+
+        <div class="hobby-card">
+            <a class="image-link" href="https://www.instagram.com/sarvstrn/" target="_blank">
+                <img src="instagram.jpg" alt="Instagram">
+            </a>
+            <h3>Instagram</h3>
+        </div>
+
+        <div class="hobby-card">
+            <a class="image-link" href="https://x.com/sarvstrn" target="_blank">
+                <img src="x.jpg" alt="X">
+            </a>
+            <h3>X</h3>
+        </div>
+
+        <div class="hobby-card">
+            <a class="image-link" href="https://www.pinterest.com/xenusly/" target="_blank">
+                <img src="pinterest.jpg" alt="Pinterest">
+            </a>
+            <h3>Pinterest</h3>
+        </div>
+
+        <div class="hobby-card">
+            <a class="image-link" href="https://discord.com/users/sarvrn" target="_blank">
+                <img src="discord.jpg" alt="Discord">
+            </a>
+            <h3>Discord</h3>
+        </div>
+
+        <div class="hobby-card">
+            <a class="image-link" href="https://open.spotify.com/user/sarvv∘˚˳°∘" target="_blank">
+                <img src="spotify.jpg" alt="Spotify">
+            </a>
+            <h3>Spotify</h3>
+        </div>
+    </div>
+</section>
+<!-- Gallery Button -->
+<div class="more-about" id="my-gallery">
+    <a href="responsive_cards.html">
+        <button type="button">See my favourite things cards →</button>
+    </a>
+</div>
+    </main>
+
+    
+    <footer>
+        <p>&copy; 2026 My Personal Profile</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

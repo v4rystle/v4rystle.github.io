@@ -1,0 +1,56 @@
+/* ===== CHANGE SIZES HERE ===== */
+.reel {
+  --photo-width: min(240px, 70vw);  /* photo size */
+  --photo-shape: 4 / 5;             /* width / height */
+  --strip-width: 800px;             /* film strip length on screen */
+}
+
+/* film strip */
+.reel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(var(--strip-width), 100%);
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 30px auto;
+  padding: 34px 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  background-color: #111;
+  background-image:
+    repeating-linear-gradient(90deg, #eee 0 12px, transparent 12px 28px),
+    repeating-linear-gradient(90deg, #eee 0 12px, transparent 12px 28px);
+  background-size: 100% 14px;
+  background-position: 0 10px, 0 calc(100% - 10px);
+  background-repeat: no-repeat;
+  background-attachment: local;
+}
+
+/* photos */
+.reel img {
+  width: var(--photo-width);
+  height: auto;
+  aspect-ratio: var(--photo-shape);
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 4px;
+  scroll-snap-align: center;
+}
+
+/* phones */
+@media (max-width: 600px) {
+  .reel {
+    gap: 10px;
+    padding: 30px 10px;
+  }
+}
+.resume-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.reel {
+  width: min(800px, calc(100vw - 40px));
+  contain: inline-size;  /* photos can't stretch the page */
+}

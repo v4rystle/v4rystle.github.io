@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Gallery</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="widget.css">
+</head>
+<body class="resume-page">
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">Sarv's Space</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="resume.html#about">About</a></li>
+      <li><a href="game.html">Games</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+     <li><a href="assignment.html">Assignment</a></li>
+             <li><a href="comments.html">Comments</a></li>
+
+
+
+    </ul>
+    <button id="themeToggle" class="theme-toggle">Switch to Light Mode</button>
+  </nav>
+ <main class="resume-container">
+    <h1>Gallery 🎞️</h1>
+    <div class="reel" id="reel">
+      <img src="pic1.jpg" alt="Photo 1">
+      <img src="pic2.jpg" alt="Photo 2">
+      <img src="pic3.jpg" alt="Photo 3">
+      <img src="pic4.jpg" alt="Photo 4">
+      <img src="pic5.jpg" alt="Photo 5">
+      <img src="pic6.jpg" alt="Photo 6">
+    <img src="pic7.jpg" alt="Photo 7">
+    <img src="pic8.jpg" alt="Photo 8">
+    <img src="pic9.jpg" alt="Photo 9">
+    <img src="pic10.jpg" alt="Photo 10">
+    </div>
+    <p>
+      <button class="explore" onclick="reel.scrollBy({left: -260, behavior: 'smooth'})">←</button>
+      <button class="explore" onclick="reel.scrollBy({left: 260, behavior: 'smooth'})">→</button>
+    </p>
+  </main>
+  <script src="script.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>
