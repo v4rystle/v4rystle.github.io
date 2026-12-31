@@ -1,0 +1,25 @@
+.race { text-align: center; padding: 130px 10px 40px !important; }
+.race, .race * { font-family: "Roboto Mono", monospace !important; }
+.box { max-width: 420px; margin: 14px auto; padding: 18px; background: #FFF8E9; color: #17243A; border: 3px dashed #765548; border-radius: 16px; }
+.box p, .box li, .box h2 { color: #17243A; margin-bottom: 10px; }
+.box input[type=text], .box select { padding: 8px; border: 2px solid #765548; border-radius: 8px; max-width: 100%; }
+.box[hidden] { display: none; }
+#board { list-style-position: inside; }
+#setup, #results { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 200; margin: 0;
+  width: min(440px, 92vw); max-height: 90vh; overflow-y: auto; box-shadow: 0 0 0 100vmax rgba(0,0,0,.65); }
+.pick { display: flex; align-items: center; gap: 8px; }
+#preview { flex: 1; min-width: 0; width: 100%; background: #1E293B; border-radius: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 1000px; margin: 14px auto; }
+.stats div { background: #FFF8E9; color: #17243A; border: 3px dashed #765548; border-radius: 14px; padding: 10px; font-size: 12px; }
+.stats b { display: block; font-size: 26px; color: #765548; }
+.frame { max-width: 1000px; margin: 14px auto; background: #765548; border-radius: 18px; padding: 10px 10px 14px; outline: 3px dashed #E8D8B8; outline-offset: -6px; }
+#c { display: block; width: 100%; border: 3px solid #E8D8B8; border-radius: 12px; touch-action: none; }
+.pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+.pad button, .pick button { background: #FFF8E9; color: #17243A; border: 3px dashed #765548; border-radius: 14px; padding: 12px 16px; font-weight: bold; cursor: pointer; touch-action: none; user-select: none; }
+#podium { width: 100%; background: #1E293B; border-radius: 12px; }
+.arena { display: grid; grid-template-columns: minmax(0,1fr) 250px; gap: 12px; max-width: 1400px; margin: 0 auto; align-items: start; }
+.panel { background: #0F172A; color: #fff; border-top: 6px solid #00D2BE; border-radius: 14px; padding: 10px; margin-top: 14px; text-align: left; font-size: 12px; max-height: 460px; overflow-y: auto; }
+.panel h2 { color: #fff; font-size: 14px; margin-bottom: 8px; }
+.panel p { color: #fff; margin: 0 0 8px; padding: 6px 8px; background: #1E293B; border-radius: 8px; }
+.panel p.driver { background: #334155; text-align: right; }
+@media (max-width: 1000px) { .arena { grid-template-columns: 1fr; } .panel { max-height: 200px; } }

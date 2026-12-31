@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comet Rally F1</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="race.css">
+<link rel="stylesheet" href="widget.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="resume-page">
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">Sarv's Space</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="resume.html#about">About</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="assignment.html">Assignment</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="comments.html">Comments</a></li>
+  </ul>
+  <button id="themeToggle" class="theme-toggle">Switch to Light Mode</button>
+</nav>
+<main class="race">
+  <h1>Rally F1</h1>
+  <p>Move your pointer over the road to drive, click to boost. Keys work too.</p>
+  <div class="box" id="setup">
+    <h2>Garage</h2>
+    <p><label>Your name <input type="text" id="player" maxlength="12" placeholder="Player"></label></p>
+    <div class="pick">
+      <button id="prev" aria-label="Previous cat">◀</button>
+      <canvas id="preview" width="600" height="400"></canvas>
+      <button id="next" aria-label="Next cat">▶</button>
+    </div>
+    <h2 id="who" aria-live="polite"></h2>
+    <p><label>Livery <input type="color" id="kart"></label> <label>Accent <input type="color" id="trim"></label> <label>Helmet <input type="color" id="helmet"></label></p>
+    <p><label>Start tyre <select id="tyre0"><option>Soft</option><option selected>Medium</option><option>Hard</option><option>Intermediate</option><option>Wet</option></select></label></p>
+    <p><label>Circuit <select id="track"><option value="0">New York Street Circuit</option><option value="1">Grand Prix Circuit</option></select></label></p>
+    <p>Go when all five lights go out, or you are disqualified. Avoid cucumbers, water and vacuums.</p>
+    <button class="explore" id="start">Start race</button>
+  </div>
+  <div class="box" id="results" hidden>
+    <h2 id="verdict" aria-live="polite"></h2>
+    <canvas id="podium" width="800" height="440"></canvas>
+    <ol id="final"></ol>
+    <button class="explore" id="rematch">Race again</button>
+    <button class="explore" id="back">Garage</button>
+  </div>
+  <div class="stats">
+    <div>SCORE<b id="score">0</b></div>
+    <div>BEST SCORE<b id="best">0</b></div>
+    <div>RACE TIME<b id="time">0:00.000</b></div>
+  </div>
+  <div class="arena">
+  <div class="frame">
+    <canvas id="c" width="1680" height="900"></canvas>
+    <div class="pad">
+      <button id="left">[←] Left</button>
+      <button id="up">[↑] Accelerate</button>
+      <button id="down">[↓] Brake</button>
+      <button id="boost">[Space] Boost</button>
+      <button id="right">[→] Right</button>
+      <button id="cam">[C] View: 3rd person</button>
+      <button id="box">[P] Box this lap</button>
+      <label>Next tyre <select id="nexttyre"><option>Auto</option><option>Soft</option><option>Medium</option><option>Hard</option><option>Intermediate</option><option>Wet</option></select></label>
+      <button id="restart">[R] Restart</button>
+      <button id="again">Garage</button>
+    </div>
+  </div>
+  <aside class="panel" style="border-color:#E10600"><h2>🎙 Live commentary</h2><div id="feed" role="log"></div></aside>
+  </div>
+  <div class="box">
+    <h2>Leaderboard 🏆</h2>
+    <ol id="board"></ol>
+    <p>Saved on this device only.</p>
+  </div>
+</main>
+<script src="script.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const road = el("c"), main = road.getContext("2d");
+main.scale(3, 3);
+let g = main;
+const LAPS = 5, LAP = 16000, FINISH = LAPS * LAP, LIMIT = 210 * 60, HZ = 110, LANES = [-0.72, -0.24, 0.24, 0.72], keys = {};
+// cat, livery, fur, accent, team
+const CATS = [["Black","#D90429","#2B2B33","#FFD60A","Ferrari SF-26"],["Gray","#A7B0BA","#9CA3AF","#00D2BE","Mercedes W17"],
+  ["Orange","#FF8700","#F4A259","#1E90FF","McLaren MCL40"],["Tabby","#1B2A6B","#A1887F","#E10600","Red Bull RB22"],
+  ["Calico","#FFFFFF","#FFF8F0","#0066B1","Williams FW48"],["Tuxedo","#00594F","#2B2B33","#CEDC00","Aston Martin AMR26"],
+  ["White","#0090FF","#FFFFFF","#FF5FA2","Alpine A526"],["Siamese","#2B2D33","#F3E5C8","#F50537","Audi R26"]];
+// compound: [grip when dry, light rain, heavy rain, wear per second]
+const TYRES = { Soft: [1.03, 0.8, 0.66, 0.9], Medium: [1, 0.8, 0.66, 0.6], Hard: [0.98, 0.78, 0.64, 0.4], Intermediate: [0.9, 0.97, 0.86, 0.5], Wet: [0.84, 0.9, 0.96, 0.5] };
+const SKY = ["Dry", "Light rain", "Heavy rain"];
+const grip = (t, w) => TYRES[t][weather] * (1 - Math.max(0, w - 50) / 350);
+const best_tyre = () => weather === 2 ? "Wet" : weather === 1 ? "Intermediate" : "Medium";
+let weather = 0, nextWeather = 0, tyre = "Medium", wear = 0, stops = 0, need = 1, served = false, drafting = null, last_ = {}, crash = null;
+let inPit = false, pitLine = 0, pit = 0, boxNext = false, lapsDone = 0, lapStart = 0, lastLap = 0, confetti = [], camX = 0, firstPerson = false, me = 0, track = 0, started = false, wait = 0, wait0 = 0, ticks = 0, result = 0, aim = null;
+let px = 0, vx = 0, speed = 0, dist = 0, boostTime = 0, turbo = 0, cool = 0, hearts = 3, safe = 0;
+let off = 0, pen = 0, hits = 0, flash = 0, bonus = 0, note = "", noteTime = 0;
+let rivals = [], hazards = [], orbs = [], best = 0, scores = [];
+try { best = +localStorage.getItem("cometBest") || 0; scores = JSON.parse(localStorage.getItem("cometBoard")) || []; } catch (e) {}
+
+function reset() {
+  track = +el("track").value;
+  lapsDone = lapStart = lastLap = pit = pitLine = 0; inPit = boxNext = served = false; stops = wear = 0; need = 1; drafting = crash = null; last_ = {};
+weather = 0; tyre = el("tyre0").value;
+const rainy = Math.random() < 0.35;   // 35% chance of rain this race
+nextWeather = rainy ? 1200 + Math.random() * 2400 : Infinity;  popMsg = null; el("feed").replaceChildren(); confetti = []; el("results").hidden = true;
+  started = false; aim = null;
+  vx = speed = dist = boostTime = turbo = cool = safe = off = pen = hits = flash = bonus = noteTime = result = 0;
+  px = -0.24; camX = px * 0.5; hearts = 3; ticks = LIMIT;
+  wait = wait0 = 330 + Math.floor(Math.random() * 60);
+  rivals = CATS.map((c, i) => i).filter(i => i !== me).sort(() => Math.random() - 0.5).slice(0, 3)
+    .map((type, i) => ({ type, lane: [-0.72, 0.24, 0.72][i], to: [-0.72, 0.24, 0.72][i], v: 0, z: 0, boost: 0, cool: 420 + i * 150, pen: 0, hits: 0, done: 0, pit: 0, stops: 0, served: false, tyre: "Medium", next: 1 + Math.floor(Math.random() * 3) }));
+  hazards = Array.from({ length: 52 }, (_, i) => {
+    const lane = LANES[Math.floor(Math.random() * 4)] * 0.8;
+    return { z: 1400 + i * 1500, lane, base: lane, kind: i % 5 === 4 ? 2 : i % 2 };
+  });
+  orbs = Array.from({ length: 10 }, (_, i) => ({ z: 3000 + i * 7500, lane: LANES[(i * 3) % 4] }));
+}
+
+const elev = z => 55 * Math.sin(z / 800) * Math.min(1, Math.max(0, z - 300) / 900);   // hills
+const daylight = () => Math.min(1, Math.max(0, LIMIT - ticks - 300) / 4800);      // night to day
+function view(d) {
+  const t = 100 / (Math.max(d, -50) + 100);
+  return { t, y: HZ + 175 * t - (elev(dist + d) - elev(dist)) * t * 1.6, half: 232 * t, mid: 280 - (firstPerson ? px : camX) * 232 * t };
+}
+function poly(color, ...p) {
+  g.fillStyle = color; g.beginPath(); g.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+  g.fill();
+}
+function oval(x, y, rx, ry, color) {
+  g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+}
+function box(color, x, y, w, h) { g.fillStyle = color; g.fillRect(x, y, w, h); }
+function text(s, x, y, size, color) {
+  g.fillStyle = color; g.textAlign = "center"; g.font = "bold " + size + "px monospace"; g.fillText(s, x, y);
+}
+
+// used by both the garage and the race, so they always match
+function car(x, y, s, type, tilt, paint, trim, lid) {
+  const [name, livery, fur, accent] = CATS[type];
+  const body = paint || livery, second = trim || accent, hat = lid || livery;
+  oval(x, y + 3 * s, 40 * s, 7 * s, "rgba(0,0,0,.45)");
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(tilt);
+  box(second, -38, -36, 76, 6); box(body, -28, -34, 4, 14); box(body, 24, -34, 4, 14);   // rear wing
+  oval(-31, -9, 9, 13, "#0B0B0F"); oval(31, -9, 9, 13, "#0B0B0F");
+  const ear = name === "Siamese" ? "#6D4C41" : name === "Calico" ? "#F4A259" : fur;
+  poly(ear, -19, -50, -17, -71, -3, -58); poly(ear, 19, -50, 17, -71, 3, -58);
+  poly("#F9A8D4", -15, -54, -15, -65, -7, -58); poly("#F9A8D4", 15, -54, 15, -65, 7, -58);
+  oval(0, -43, 22, 19, fur);
+  if (name === "Orange" || name === "Tabby") [-8, -1.5, 5].forEach(i => box(name === "Orange" ? "#C96F24" : "#4E342E", i, -40, 3, 4));
+  if (name === "Calico") { oval(-12, -43, 8, 8, "#F4A259"); oval(12, -40, 8, 9, "#2B2B33"); }
+  if (name === "Tuxedo") oval(0, -33, 13, 9, "#fff");
+  if (name === "Siamese") oval(0, -41, 13, 12, "#6D4C41");
+  [-8, 8].forEach(e => {
+    oval(e, -44, 5, 6, name === "Siamese" ? "#60A5FA" : "#A3D977");
+    oval(e, -44, 3, 4.5, "#17243A"); oval(e + 1, -46, 1.3, 1.5, "#fff");
+  });
+  oval(0, -34, 9, 7, "#FFF8E9"); oval(0, -37, 2.5, 2, "#E5698F"); oval(0, -32, 4, 2.5, "#7A1F35");
+  g.fillStyle = hat; g.beginPath(); g.ellipse(0, -51, 22, 15, 0, Math.PI, 0); g.fill();
+  box(hat, -23, -53, 6, 20); box(hat, 17, -53, 6, 20); box(second, -3, -66, 6, 13); box("#111827", -19, -53, 38, 4);
+  g.fillStyle = body; g.beginPath(); g.roundRect(-30, -27, 60, 24, 11); g.fill();
+  box(second, -23, -24, 46, 4); box(second, -5, -24, 10, 21); box(second, -40, -5, 80, 5);   // front wing
+  box("#FF3B3B", -23, -13, 8, 4); box("#FF3B3B", 15, -13, 8, 4);
+  g.restore();
+}
+
+function building(k, side) {                     // New York
+  const d = k * 90 - dist;
+  if (d < -40) return;
+  const n = view(d), f = view(d + 70), seed = Math.abs((k * 57 + side * 23) % 11), h = 170 + seed * 22;
+  const a = n.mid + side * n.half * 2.15, b = f.mid + side * f.half * 2.15, out = a + side * n.half * 0.9;
+  poly(["#1B2142", "#262052", "#17304A"][seed % 3], a, n.y, a, n.y - h * n.t, b, f.y - h * f.t, b, f.y);
+  poly("#0F1330", a, n.y, a, n.y - h * n.t, out, n.y - h * n.t, out, n.y);
+  const x = (a + out) / 2, neon = ["#FF4D9D", "#4DEEEA", "#FFD23F", "#A78BFA"][seed % 4];
+  for (let r = 1; r < 7; r++) box(r % 2 ? "#FFD873" : "#7DD3FC", x - 24 * n.t, n.y - h * n.t * r / 9, 48 * n.t, 7 * n.t);
+  box(neon, Math.min(a, out), n.y - h * n.t, Math.abs(out - a), 3 * n.t);
+  for (let r = 1; r < 8; r++) for (let c = 1; c < 4; c++) {          // side windows
+    if ((r * 3 + c + seed) % 4 === 0) continue;
+    const u = c / 4, low = n.y + (f.y - n.y) * u, high = (n.y - h * n.t) * (1 - u) + (f.y - h * f.t) * u;
+    box((r + c + seed) % 5 ? "#FFD873" : "#7DD3FC", a + (b - a) * u - 2 * n.t, high + (low - high) * r / 8, 4 * n.t, 8 * n.t);
+  }
+  const lx = n.mid + side * n.half * (side > 0 ? 2.05 : 1.15);                              // street lamp
+  box("#555B70", lx - 2 * n.t, n.y - 110 * n.t, 4 * n.t, 110 * n.t);
+  oval(lx, n.y - 110 * n.t, 18 * n.t, 18 * n.t, "rgba(255,220,130,.35)");
+  oval(lx, n.y - 110 * n.t, 6 * n.t, 6 * n.t, "#FFE9A8");
+  text(["MEOW", "TUNA", "PURR", "MILK"][seed % 4], x, n.y - (h - 30) * n.t, 19 * n.t, neon);
+}
+
+function stand(k, side) {                        // Grand Prix grandstand and crowd
+  const d = k * 90 - dist;
+  if (d < -40) return;
+  const n = view(d), f = view(d + 70), w = side * n.half;
+  const a = n.mid + side * n.half * 2.15, b = f.mid + side * f.half * 2.15;
+  poly("#64748B", a, n.y, b, f.y, b, f.y - 120 * f.t, a, n.y - 120 * n.t);
+  poly("#475569", a, n.y, a, n.y - 140 * n.t, a + w, n.y - 170 * n.t, a + w, n.y);
+  const colours = ["#FF4D6D", "#FFD23F", "#4DEEEA", "#fff", "#A3E635"];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const hop = Math.max(0, Math.sin(performance.now() / 130 + k + r + c * 2)) * 6 * n.t;
+    oval(a + w * (c + 0.5) / 6, n.y - (25 + r * 30) * n.t - hop, 6 * n.t, 8 * n.t, colours[(r + c + Math.abs(k)) % 5]);
+  }
+  if (k % 3 === 0) {
+    box("#D90429", Math.min(a, a + w), n.y - 205 * n.t, n.half, 30 * n.t);
+    text(["GO CATS!", "PURR POWER", "VROOM"][Math.abs(k / 3) % 3], a + w / 2, n.y - 183 * n.t, 20 * n.t, "#fff");
+  }
+}
+
+function penalty(who, seconds, message) {
+  who.pen += seconds; note = message; noteTime = 150;
+}
+
+function update() {
+  if (!started || result) return;
+  if (wait > 0) {
+    if (keys.up) result = -3; else wait--;
+    return;
+  }
+  ticks--;
+  if (speed > 1 && !pit) wear = Math.min(100, wear + TYRES[tyre][3] / 60 * (weather === 0 && TYRES[tyre][0] < 0.95 ? 2 : 1));
+  if (LIMIT - ticks > nextWeather) {
+    weather = (weather + (Math.random() < 0.6 ? 1 : 2)) % 3;
+    nextWeather += 1500 + Math.random() * 2400;
+  }
+  if (turbo) turbo--;
+  if (boostTime) boostTime--;
+  if (cool) cool--;
+  if (safe) safe--;
+  if (flash) flash--;
+  if (noteTime) noteTime--;
+
+  // releasing the accelerator coasts, braking stops quickly
+  const top = keys.down ? 0 : turbo || boostTime ? 20 : keys.up || aim !== null ? 12 : 0;
+  drafting = rivals.find(r => !r.inPit && r.z - dist > 40 && r.z - dist < 220 && Math.abs(r.lane - px) < 0.25) || null;
+  speed += (top * grip(tyre, wear) + (drafting && top ? 0.8 : 0) - speed) * (keys.down ? 0.05 : top > speed ? (top > 12 ? 0.09 : 0.05) : 0.006);
+  // ease toward the steering you ask for: quick to respond, soft to settle
+  const steer = aim !== null ? Math.max(-1, Math.min(1, (aim - px) * 3)) : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  vx += (steer * 0.036 * Math.min(1, 0.3 + speed / 4) - vx) * 0.2 * Math.max(0.35, grip(tyre, wear) ** 3);
+  const nextLine = (lapsDone + 1) * LAP;
+  if (stops < need && !inPit && lapsDone + 1 < LAPS && (boxNext || LAPS - 1 - lapsDone <= need - stops) && nextLine - dist < 1500 && nextLine - dist > 300) {
+    served = false; boxNext = false;
+    inPit = true; pitLine = nextLine; note = "PIT ENTRY"; noteTime = 90;
+  }
+  if (inPit) {                                  // pit route: enter, stop, rejoin
+    const goal = dist < pitLine + 900 ? 1.65 : 0.6;
+    vx = (goal - px) * 0.07;
+    speed = speed > 6 ? Math.max(6, speed - 0.3) : Math.min(6, speed + 0.1);       // pit limiter
+    if (!served && dist >= pitLine) {
+      served = true; stops++; pit = 144; hearts = 3; wear = 0;
+      tyre = el("nexttyre").value === "Auto" ? best_tyre() : el("nexttyre").value;
+      note = "NEW " + tyre.toUpperCase() + " TYRES"; noteTime = 180;
+    }
+    if (goal < 1 && px < 0.85) inPit = false;
+  }
+  if (pit) { pit--; speed = vx = 0; }
+  px += vx;
+  camX += (px * 0.5 - camX) * 0.12;
+  if (!inPit && Math.abs(px) > 1.3) { px = Math.sign(px) * 1.3; vx = 0; }
+  if (!inPit && Math.abs(px) > 1) {
+    speed *= 0.99;
+    if (++off === 15) { pen += 3; flash = 90; note = "OFF TRACK +3s"; noteTime = 150; }
+  } else off = 0;
+  dist += speed;
+
+  rivals.forEach(r => {
+    if (!r.inPit && r.stops < need && r.next < LAPS) {
+      const gapTo = r.next * LAP - r.z;
+      if (gapTo < 300) r.next++; else if (gapTo < 1500) { r.inPit = true; r.served = false; r.line = r.next * LAP; }
+    }
+    if (r.inPit) {
+      const line = r.line;
+      if (r.pit) { r.pit--; r.v = 0; return; }
+      const goal = r.z < line + 900 ? 1.65 : 0.6;
+      r.lane += (goal - r.lane) * 0.07;
+      r.v = r.v > 6 ? Math.max(6, r.v - 0.3) : Math.min(6, r.v + 0.1);
+      r.z += r.v;
+      if (!r.served && r.z >= line) { r.served = true; r.stops++; r.next++; r.pit = 144; r.wear = 0; r.tyre = best_tyre(); log(CATS[r.type][0] + " is into the pits for " + r.tyre + " tyres!"); say("Boxing now.", CATS[r.type][0]); }
+      if (goal < 1 && r.lane < 0.75) { r.inPit = false; r.to = 0.72; }
+      return;
+    }
+    r.wear = Math.min(100, (r.wear || 0) + TYRES[r.tyre][3] / 60);
+    if (r.boost) r.boost--;
+    if (r.hit) r.hit--;
+    if (r.cool) r.cool--; else { r.boost = 480; r.cool = 960; }
+    const blocked = l => hazards.some(h => h.z > r.z && h.z - r.z < 550 && Math.abs(h.lane - l) < 0.3);
+    const others = [{ z: inPit ? -1e9 : dist, lane: px }, ...rivals.filter(o => o !== r && !o.inPit)];
+    const inFront = others.find(o => Math.abs(o.lane - r.lane) < 0.3 && o.z > r.z && o.z - r.z < 130);
+    const chaser = others.filter(o => r.z - o.z > 40 && r.z - o.z < 260).sort((a, b) => b.z - a.z)[0];
+    if (r.block) r.block--;
+    if (inFront || blocked(r.to)) {             // overtake or dodge
+      r.to = LANES.find(l => !blocked(l) && (!inFront || Math.abs(l - inFront.lane) > 0.35)) ?? r.to;
+    } else if (chaser && !r.block) {            // defend: one move, then hold the line
+      const cover = Math.max(-0.72, Math.min(0.72, chaser.lane));
+      if (!blocked(cover)) { r.to = cover; r.block = 100; }
+    }
+    const before = r.lane;
+    r.lane += (r.to - r.lane) * 0.07;
+    const tow = [{ z: dist, lane: px }, ...rivals].some(o => o.z - r.z > 40 && o.z - r.z < 220 && Math.abs(o.lane - r.lane) < 0.25);
+    const target = (r.boost ? 20 : 12) * grip(r.tyre, r.wear || 0) + (tow ? 0.8 : 0);
+    r.v += (target - r.v) * (target > r.v ? (target > 12 ? 0.09 : 0.05) : 0.006); r.z += r.v;
+    if (r.safe) r.safe--;
+    else if (hazards.some(h => Math.abs(h.z - r.z) < 14 && Math.abs(h.lane - r.lane) < 0.25)) { r.v *= 0.5; r.boost = 0; r.safe = 90; }
+    orbs = orbs.filter(o => {
+      const got = Math.abs(o.z - r.z) < 14 && Math.abs(o.lane - r.lane) < 0.3;
+      if (got) r.boost = 480;
+      return !got;
+    });
+    if (!inPit && Math.abs(r.z - dist) < 14 && Math.abs(r.lane - px) < 0.3) {
+      const side = Math.sign(r.lane - px) || 1;
+      const mine = Math.abs(dist - r.z) > 6 ? dist < r.z : vx * side > (before - r.lane) * side;
+      vx = -side * 0.03; speed *= 0.93;
+      if (!r.hit) {                               // only the driver at fault is penalised
+        r.hit = 120;
+        const count = mine ? ++hits : ++r.hits, add = count === 1 ? 3 : count === 2 ? 5 : 10;
+        crash = { other: CATS[r.type][0], mine, add };
+        if (mine) { pen += add; flash = 90; note = "YOU +" + add + "s PENALTY"; noteTime = 150; }
+        else penalty(r, add, CATS[r.type][0] + " +" + add + "s PENALTY");
+      }
+    }
+    if (!r.done && r.z >= FINISH) r.done = LIMIT - ticks;
+  });
+
+  hazards.forEach((h, i) => {
+    if (h.kind === 2) h.lane = h.base + Math.sin(ticks / 35 + i) * 0.13;   // gentle vacuum
+    if (!safe && !inPit && Math.abs(h.z - dist) < 14 && Math.abs(h.lane - px) < 0.25) {
+      hearts--; safe = 90; speed *= 0.5; turbo = boostTime = 0; cool = Math.min(cool, 480);
+    }
+  });
+  orbs = orbs.filter(o => {
+    const got = Math.abs(o.z - dist) < 14 && Math.abs(o.lane - px) < 0.3;
+    if (got) { bonus += 100; turbo = 480; }
+    return !got;
+  });
+
+  if (dist >= (lapsDone + 1) * LAP && lapsDone < LAPS) {
+    lapsDone++; lastLap = LIMIT - ticks - lapStart; lapStart = LIMIT - ticks;
+    note = lapsDone === LAPS - 1 ? "FINAL LAP" : "LAP " + lapsDone + " " + clock(lastLap); noteTime = 150;
+  }
+  if (!hearts) result = -2;
+  else if (dist >= FINISH) {
+    const mine = LIMIT - ticks + pen * 60;
+    result = 1 + rivals.filter(r => (r.done || LIMIT - ticks + (FINISH - r.z) / 12) + r.pen * 60 < mine).length;
+    bonus += (5 - result) * 250 - pen * 20;
+    record(); showResults();
+  } else if (ticks <= 0) result = -1;
+}
+
+function draw() {
+  const day = daylight(), mix = (a, b) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * day)).join(",") + ")";
+  const sky = g.createLinearGradient(0, 0, 0, HZ);
+  sky.addColorStop(0, mix([5, 7, 32], [96, 178, 255])); sky.addColorStop(1, mix([75, 42, 107], [255, 221, 170]));
+  box(sky, 0, 0, 560, 300);
+  g.globalAlpha = 1 - day;
+  for (let i = 0; i < 40; i++) oval((i * 97) % 560, (i * 37) % 70, 0.7, 0.7, "#fff");
+  g.globalAlpha = 1;
+  oval(500, 70 - 45 * Math.abs(day - 0.5) * 2, 13, 13, day < 0.5 ? "#FFF5D6" : "#FFC93C");     // moon, then sun
+  if (!track) for (let i = 0; i < 22; i++) {                  // lit skyline
+    const h = 20 + (i * 31) % 45;
+    box("#10132E", i * 26, HZ - h, 23, h + 10);
+    for (let y = HZ - h + 5; y < HZ - 3; y += 9) box("#FFD873", i * 26 + 5 + (y % 2) * 8, y, 3, 3);
+  }
+  box(track ? "#2F7D32" : "#14162B", 0, HZ, 560, 300 - HZ);
+  const from = Math.floor(dist / 20) - 2;
+  for (let i = from + 80; i >= from; i--) {
+    const n = view(i * 20 - dist), f = view(i * 20 + 20 - dist), alt = i % 4 < 2;
+    const strip = (color, l, r) => poly(color, f.mid + l * f.half, f.y, f.mid + r * f.half, f.y,
+      n.mid + r * n.half, n.y + 0.6, n.mid + l * n.half, n.y + 0.6);
+    const w = i * 20, near = Math.round(w / LAP);
+    if (near > 0 && near < LAPS && w > near * LAP - 1500 && w < near * LAP + 900) {
+      strip("#E8E8E8", 1.07, 2); strip("#4B5066", 1.3, 1.95);
+      if (Math.abs(w - near * LAP) < 80) strip("#F97316", 1.3, 1.95);      // pit box
+    }
+    strip(alt ? "#FFC300" : "#222", -1.07, 1.07);
+    strip(alt ? "#2F3242" : "#34374A", -1, 1);
+    if (alt) [-0.48, 0, 0.48].forEach(l => strip("#E8E8E8", l - 0.012, l + 0.012));
+  }
+  const gap = LAP - (dist % LAP);       // line at the end of every lap
+  if (dist > 500 && dist < FINISH + 100 && gap < 900) {
+    const v = view(gap);
+    for (let i = 0; i < 16; i++) box(i % 2 ? "#fff" : "#000", v.mid - v.half + i * v.half / 8, v.y - 8 * v.t, v.half / 8, 16 * v.t);
+  }
+  const first = Math.floor(dist / 90), scenery = track ? stand : building;
+  for (let k = first + 14; k >= first; k--) { scenery(k, -1); scenery(k, 1); }
+
+  const things = [{ d: 0, run: () => {
+    if (firstPerson) return;
+    const v = view(0);
+    g.globalAlpha = Math.max(safe, flash) % 12 > 6 ? 0.35 : 1;
+    if (Math.abs(vx) > 0.025 && speed > 9) for (let i = 0; i < 8; i++)
+      oval(v.mid + px * v.half - Math.sign(vx) * (30 + i * 7), v.y - Math.random() * 12, 5 + i, 4 + i * 0.6, "rgba(230,230,230,.28)");
+    car(v.mid + px * v.half, v.y, 1.1, me, vx * 5, el("kart").value, el("trim").value, el("helmet").value);
+    g.globalAlpha = 1;
+  } }];
+  const add = (z, run) => { const d = z - dist; if (d > (firstPerson ? 8 : -30) && d < 900) things.push({ d, run: () => run(view(d)) }); };
+  rivals.forEach(r => add(r.z, v => car(v.mid + r.lane * v.half, v.y, 1.1 * v.t, r.type, (r.to - r.lane) * 0.4)));
+  orbs.forEach(o => add(o.z, v => {
+    const x = v.mid + o.lane * v.half, y = v.y - 20 * v.t, k = v.t;
+    oval(x, y, 24 * k, 24 * k, "rgba(77,238,234,.25)");
+    poly("#1FB6D9", x + 9 * k, y, x + 24 * k, y - 11 * k, x + 24 * k, y + 11 * k);
+    oval(x - 3 * k, y, 17 * k, 10 * k, "#4DEEEA");
+  }));
+  hazards.forEach(h => add(h.z, v => {
+    const x = v.mid + h.lane * v.half, k = v.t;
+    if (h.kind === 2) { oval(x, v.y - 10 * k, 32 * k, 14 * k, "#111827"); oval(x, v.y - 15 * k, 27 * k, 10 * k, "#9CA3AF"); oval(x, v.y - 17 * k, 6 * k, 4 * k, "#FF3B3B"); }
+    else if (h.kind === 1) { oval(x, v.y, 30 * k, 10 * k, "#3B82F6"); oval(x - 8 * k, v.y - 3 * k, 10 * k, 3 * k, "#BFDBFE"); }
+    else { oval(x, v.y - 9 * k, 30 * k, 10 * k, "#2F9E44"); [-14, 0, 14].forEach(i => oval(x + i * k, v.y - 11 * k, 2 * k, 2 * k, "#D8F5A2")); }
+  }));
+  things.sort((a, b) => b.d - a.d).forEach(t => t.run());
+
+  if (firstPerson) cockpit();
+  tower();
+  popup();
+  mirror();
+  for (let i = 0; i < 3; i++) {
+    g.globalAlpha = i < hearts ? 1 : 0.2;
+    oval(252 + i * 28, 17, 11, 11, "#0B0B0F"); oval(252 + i * 28, 17, 5, 5, "#D1D5DB");
+  }
+  g.globalAlpha = 1;
+  if (noteTime) text("⚠ " + note, 280, 125, 14, "#FFD23F");
+  if (started && wait > 0 && !result) for (let i = 0; i < 5; i++) {       // start lights
+    oval(208 + i * 36, 70, 15, 15, "#111827");
+    oval(208 + i * 36, 70, 10, 10, i <= (wait0 - wait) / 60 ? "#FF1E1E" : "#3F3F46");
+  }
+  if (weather) {
+    box("rgba(20,40,90," + weather * 0.16 + ")", 0, 0, 560, 300);
+    for (let i = 0; i < weather * 60; i++) box("rgba(200,225,255,.55)", (i * 137 + performance.now() / 9) % 560, (i * 71 + performance.now() / 2) % 300, 1.2, 12);
+  }
+  text(SKY[weather] + " · " + tyre + " " + Math.round(100 - wear) + "% · Stops " + stops + "/" + need, 280, 46, 11, "#fff");
+  if (pit) {                                     // pit crew
+    [170, 215, 345, 390].forEach(x => { box("#F97316", x - 10, 250, 20, 30); oval(x, 243, 10, 10, "#FFF8E9"); oval(x, 282, 11, 11, "#0B0B0F"); });
+    text("PIT STOP " + (pit / 60).toFixed(1) + "s", 280, 150, 22, "#4DEEEA");
+  }
+  if (result) text(result === -3 ? "JUMP START: DQ" : result === -2 ? "GAME OVER" : result === -1 ? "TIME UP!" : result === 1 ? CATS[me][0] + " WINS!" : "You finished #" + result, 280, 80, 28, "#fff");
+
+  const score = Math.floor(dist / 10) + bonus;
+  if (result && score > best) { best = score; try { localStorage.setItem("cometBest", best); } catch (e) {} }
+  el("score").textContent = score;
+  el("best").textContent = best;
+  el("time").textContent = clock(LIMIT - ticks);
+}
+
+// frames (60 per second) shown as m:ss.mmm
+function clock(frames) {
+  const ms = Math.round(frames * 1000 / 60);
+  return Math.floor(ms / 60000) + ":" + ((ms % 60000) / 1000).toFixed(3).padStart(6, "0");
+}
+function tower() {                              // F1 timing tower
+  const now = LIMIT - ticks, finished = result > 0;
+  const field = [{ type: me, z: dist, pen, total: now + pen * 60, you: true },
+    ...rivals.map(r => ({ type: r.type, z: r.z, pen: r.pen, total: (r.done || now + Math.max(0, FINISH - r.z) / 12) + r.pen * 60 }))];
+  field.sort(finished ? (a, b) => a.total - b.total : (a, b) => b.z - a.z);
+  box("rgba(0,0,0,.7)", 4, 6, 168, 160);
+  box("#E10600", 4, 6, 168, 18);
+  text("LAP " + Math.min(LAPS, lapsDone + 1) + "/" + LAPS + "  " + clock(now), 88, 20, 12, "#fff");
+  text("Last lap " + (lastLap ? clock(lastLap) : "-"), 88, 158, 11, "#fff");
+  field.forEach((c, i) => {
+    const y = 40 + i * 18, lead = field[0];
+    const gap = i === 0 ? (finished ? clock(c.total) : "Leader")
+      : "+" + (finished ? (c.total - lead.total) / 60 : (lead.z - c.z) / 720).toFixed(3);
+    if (c.you) box("rgba(255,255,255,.18)", 4, y - 13, 168, 18);
+    box(c.you ? el("kart").value : CATS[c.type][1], 22, y - 10, 4, 12);
+    text(i + 1, 13, y, 12, "#fff");
+    text(CATS[c.type][0].slice(0, 3).toUpperCase(), 45, y, 12, "#fff");
+    text((c.you ? pit : rivals.some(r => r.type === c.type && r.pit)) ? "PIT" : gap, 100, y, 11, "#fff");
+    if (c.pen) text("+" + c.pen + "s", 152, y, 11, "#FFD23F");
+  });
+  text(Math.round(inPit ? speed * 80 / 6 : speed <= 12 ? speed * 25 : 300 + (speed - 12) * 6) + " km/h", 45, 118, 12, "#fff");
+  const active = Math.max(boostTime, turbo);
+  text(active ? "Boost " + Math.ceil(active / 60) + "s" : cool ? "Refill " + Math.ceil(cool / 60) + "s" : "READY", 123, 118, 12, "#4DEEEA");
+  text("Your penalty +" + pen + "s", 88, 140, 11, "#FFD23F");
+}
+function cockpit() {                            // first person: what the driver sees
+  const paint = el("kart").value, trim = el("trim").value, fur = CATS[me][2];
+  g.save();
+  g.globalAlpha = Math.max(safe, flash) % 12 > 6 ? 0.5 : 1;
+  [[96, 1], [464, -1]].forEach(([x, side]) => {                    // front wheels
+    poly("#0B0B0F", x - 34, 300, x - 24 + side * 8, 205, x + 24 + side * 8, 205, x + 34, 300);
+  });
+  poly(paint, 170, 300, 252, 195, 308, 195, 390, 300);             // nose
+  poly(trim, 272, 300, 276, 195, 284, 195, 288, 300);
+  g.strokeStyle = "#1F2937"; g.lineWidth = 9; g.beginPath();      // halo
+  g.moveTo(130, 300); g.quadraticCurveTo(160, 215, 280, 208); g.quadraticCurveTo(400, 215, 430, 300);
+  g.moveTo(280, 208); g.lineTo(280, 262); g.stroke();
+  g.translate(280, 284); g.rotate(vx * 14);                        // wheel turns as you steer
+  box("#111827", -55, -20, 110, 40); box(trim, -18, -12, 36, 16);
+  oval(-56, 0, 17, 17, fur); oval(56, 0, 17, 17, fur);             // paws
+  g.restore();
+}
+function switchView() {
+  firstPerson = !firstPerson;
+  el("cam").textContent = "[C] View: " + (firstPerson ? "1st" : "3rd") + " person";
+}
+
+function mirror() {                             // rear view: who is coming up behind
+  const back = rivals.filter(r => r.z < dist).sort((a, b) => a.z - b.z);
+  g.save(); g.beginPath(); g.roundRect(416, 6, 138, 74, 10);
+  g.fillStyle = "#111827"; g.fill(); g.clip();
+  back.forEach(r => car(485 + r.lane * 52, 66, Math.max(0.22, 0.55 - (dist - r.z) / 2000), r.type, 0));
+  const near = back[back.length - 1];
+  text(near ? CATS[near.type][0] + " " + ((dist - near.z) / 720).toFixed(1) + "s" : "Clear behind", 485, 19, 11, "#fff");
+  g.restore();
+  g.strokeStyle = "#E8D8B8"; g.lineWidth = 2; g.beginPath(); g.roundRect(416, 6, 138, 74, 10); g.stroke();
+}
+function showResults() {
+  const now = LIMIT - ticks;
+  const order = [{ type: me, total: now + pen * 60, you: true },
+    ...rivals.map(r => ({ type: r.type, total: (r.done || now + Math.max(0, FINISH - r.z) / 12) + r.pen * 60 }))]
+    .sort((a, b) => a.total - b.total);
+  el("results").order = order;
+  el("verdict").textContent = result === 1 ? "You win! 🏆" : "You finished P" + result;
+  el("final").replaceChildren(...order.map(c => {
+    const li = document.createElement("li");
+    li.textContent = (c.you ? "You, " : "") + CATS[c.type][0] + " (" + CATS[c.type][4] + ") " + clock(c.total);
+    return li;
+  }));
+  if (result === 1) confetti = Array.from({ length: 160 }, () => ({ x: Math.random() * 800, y: -Math.random() * 440,
+    v: 2 + Math.random() * 3, color: ["#FF4D6D", "#FFD23F", "#4DEEEA", "#A3E635", "#C084FC"][Math.floor(Math.random() * 5)] }));
+  el("results").hidden = false;
+}
+function drawPodium() {
+  const order = el("results").order, p = el("podium").getContext("2d");
+  p.clearRect(0, 0, 800, 440); g = p;
+  [[300, 170, "#FFD23F"], [100, 130, "#CBD5E1"], [500, 100, "#D08C4E"], [700, 60, "#765548"]].forEach(([x, h, colour], i) => {
+    const c = order[i];
+    box(colour, x - 90, 440 - h, 180, h);
+    text("P" + (i + 1), x, 440 - h / 2 + 12, 34, "#17243A");
+    car(x, 430 - h, 1.9, c.type, 0, c.you ? el("kart").value : "", c.you ? el("trim").value : "", c.you ? el("helmet").value : "");
+  });
+  confetti.forEach(c => { c.y = c.y > 440 ? -10 : c.y + c.v; box(c.color, c.x, c.y, 8, 12); });
+  g = main;
+}
+const driver = () => el("player").value.trim() || "Player";
+function post(id, message, cls) {
+  const p = document.createElement("p");
+  p.textContent = message; p.className = cls || "";
+  el(id).prepend(p);
+  while (el(id).children.length > 12) el(id).lastChild.remove();
+}
+let popMsg = null;
+function say(message, who) {                    // driver message pop-up
+  popMsg = { who: (who || driver()).toUpperCase(), message, until: performance.now() + 4500 };
+}
+// two original commentators: Ollie calls the action, Priya answers
+const REPLIES = [
+  [/Lights out/, "Look at them go! Elbows out, nobody is giving an inch!", "Oh my goodness, what a start! My heart is pounding!"],
+  [/sideways/, "Ooh! How on earth did they save that?", "That is pure car control. I love it!"],
+  [/defend/, "Door slammed shut! Absolutely no way through!", "This is proper racing! Wheel to wheel, I can't look!"],
+  [/Welcome/, "Oh my word, what a day for it! Look at that sky, the night will turn to sunrise during this race. But the weather could turn at any moment.", "Exactly, and tyre choice could decide everything today."],
+  [/contact/, "Oh, that's going to hurt! The stewards had no doubt about that one.", "Who has the fresher head now? That penalty could cost a podium."],
+  [/rain/, "Look at that spray! Slicks are useless in this.", "Anyone who boxes early for the right tyres could steal this race."],
+  [/drying/, "The sun is winning! Now it's a gamble.", "Too early for slicks, or too late? I wouldn't want to make that call."],
+  [/off the track/, "That's just too greedy on the edge.", "Three seconds gone, and you can't afford that here."],
+  [/passed|drops/, "That one will sting.", "Don't write them off, there's still the boost to come."],
+  [/pass|sweeps/, "Oh, that is sensational!", "So brave! Picked the gap and never lifted."],
+  [/pit|stop/, "The crew are ready and waiting.", "This is where races are won and lost, my friend."],
+  [/wins|crosses|out of/, "I have goosebumps! What a race that was!", "We'll be talking about that one for a very long time."],
+  [/slipstream/, "Here it comes, can you feel it?", "Wait for it, wait for it. Pull out too early and it's wasted."],
+  [/tyres|damage|hit/, "That does not look healthy at all.", "They have to think about coming in."],
+  [/lap/i, "Where has the time gone? This is flying by!", "And it's still anybody's race."]];
+let quiet = 0;
+function log(message, urgent) {                 // a call from Ollie, then Priya joins in
+  const match = REPLIES.find(r => r[0].test(message));
+  const lines = match ? [message + (/Welcome/.test(message) ? " " + match[1] : ""), /Welcome/.test(message) ? match[2] : pickOne(match[1], match[2])] : [message];
+  post("feed", "Ollie: " + lines[0]);
+  if (lines[1]) post("feed", "Priya: " + lines[1], "driver");
+  quiet = performance.now();
+}
+function chatter() {                            // small talk when nothing is happening
+  if (result || wait || performance.now() - quiet < 14000) return;
+  const leader = rivals.filter(r => r.z > dist).sort((a, b) => b.z - a.z)[0];
+  log(pickOne(
+    weather ? "This weather is absolutely miserable out there!" : "Lovely and dry for now, but I don't trust those clouds.",
+    leader ? CATS[leader.type][0] + " is leading and looking very comfortable on lap " + (lapsDone + 1) + "." : driver() + " is leading on lap " + (lapsDone + 1) + ", what a drive!",
+    "Those " + tyre + " tyres on " + driver() + "'s car are at " + Math.round(100 - wear) + " percent."));
+}
+function popup() {                              // box under the timing tower
+  if (!popMsg || performance.now() > popMsg.until) return;
+  const lines = [""];
+  popMsg.message.split(" ").forEach(w => {
+    if ((lines[lines.length - 1] + w).length > 23) lines.push("");
+    lines[lines.length - 1] += w + " ";
+  });
+  const found = CATS.find(c => c[0].toUpperCase() === popMsg.who);
+  const colour = found ? found[1] : el("kart").value;
+  box("rgba(0,0,0,.85)", 4, 170, 168, 48 + lines.length * 14);
+  box(colour, 4, 170, 168, 5);
+  text(popMsg.who + " RADIO", 88, 190, 12, "#fff");
+  for (let i = 0; i < 22; i++) {                 // moving sound wave
+    const h = 3 + Math.abs(Math.sin(performance.now() / 90 + i * 1.7)) * 11;
+    box(colour, 23 + i * 6, 202 - h / 2, 3, h);
+  }
+  lines.forEach((l, i) => text('"' .repeat(i === 0) + l.trim() + '"'.repeat(i === lines.length - 1), 88, 223 + i * 14, 11, "#fff"));
+}
+const pickOne = (...a) => a[Math.floor(Math.random() * a.length)];
+function watch() {                              // react to what just changed
+  const n = driver(), place = 1 + rivals.filter(r => r.z > dist).length;
+  const blocker = rivals.find(r => r.block > 90 && r.z > dist && r.z - dist < 300);
+  const now = { go: wait === 0, drift: Math.abs(vx) > 0.03 && speed > 9, block: blocker ? blocker.type : -1, place, hearts, weather, lapsDone, need, stops, off: off >= 15, inPit, result,
+    worn: wear > 65, slow: speed < 6 && !inPit, tow: drafting ? drafting.type : -1, turbo: turbo > 0 };
+  const was = last_; last_ = now;
+  chatter();
+  if (was.place === undefined) return;
+  if (now.go && !was.go) log("It's lights out, and away we go!", true);
+  if (now.drift && !was.drift && performance.now() - quiet > 5000) log(n + " is sideways! Drifting, sliding, still flat out!");
+  if (now.block >= 0 && was.block < 0) log(CATS[now.block][0] + " throws it across to defend against " + n + "!");
+  if (crash) {
+    const bad = crash.mine ? n : crash.other;
+    log("Oh, contact! " + n + " and " + crash.other + " have collided! " + bad + " picks up a " + crash.add + " second penalty!", true);
+    say(crash.mine ? "Sorry, I misjudged that one!" : "He just hit me! What was that?");
+    crash = null;
+  }
+  if (now.weather !== was.weather) {
+    log(weather ? "And here comes the rain! " + SKY[weather] + " over the circuit, this changes everything!" : "The rain has stopped! The track is drying!", true);
+    say(weather === 2 ? "My seat is full of water!" : weather ? "It's raining! I need grip!" : "It's drying up. Think about slicks.");
+    if (weather && need === 1 && lapsDone <= 2) {
+      need = 2; note = "RACE CONTROL: 2 PIT STOPS"; noteTime = 300;
+      log("Drama from race control! Everybody must now stop twice!", true);
+    }
+  }
+  if (hearts < was.hearts) { log(pickOne("Oh no! " + n + " has hit something!", "Trouble for " + n + "! That's tyre damage!"), true); say(hearts === 1 ? "The tyre is nearly gone!" : "I've got damage!"); }
+  if (now.off && !was.off) { log(n + " runs wide and off the track! That's a 3 second penalty!", true); say("No grip! I lost the rear!"); }
+  if (place < was.place) { log(pickOne("Brilliant! " + n + " sweeps through into P" + place + "!", n + " makes the move! What a pass for P" + place + "!")); say("Yes! Got him!"); }
+  if (place > was.place) { log(n + " is passed and drops to P" + place + "!"); say("He got past me. I need more speed!"); }
+  if (now.tow >= 0 && was.tow < 0) log(n + " is right in the slipstream of " + CATS[now.tow][0] + ", closing and closing!");
+  if (now.turbo && !was.turbo) log(n + " grabs the fish and absolutely flies!");
+  if (now.worn && !was.worn) { log("Those tyres on " + n + "'s car are fading badly!"); say("These tyres are gone!"); }
+  if (now.slow && !was.slow && LIMIT - ticks > 180) { log(n + " is crawling! The others are closing in!"); say("I'm losing so much time!"); }
+  if (now.inPit && !was.inPit) { log(n + " dives into the pit lane!"); say("Coming in now."); }
+  if (now.stops > was.stops) { log("A quick stop, and " + n + " is away on " + tyre + " tyres!"); say("Good job, guys!"); }
+  if (lapsDone > was.lapsDone && lapsDone < LAPS) log((lapsDone === LAPS - 1 ? "It's the final lap! " : "Lap " + (lapsDone + 1) + " begins! ") + n + " is running P" + place + ".");
+  if (result && !was.result) {
+    log(result === 1 ? "Unbelievable! " + n + " wins the race! What a drive!" : result > 0 ? n + " crosses the line in P" + result + "!" : "Heartbreak! " + n + " is out of the race!", true);
+    say(result === 1 ? "YES! We won! I can't believe it!" : "We'll get them next time.");
+  }
+}
+function callBox() {
+  if (!started || stops >= need || result) return;
+  boxNext = true; note = "BOX BOX: stopping at the line"; noteTime = 150;
+}
+function restart() {                            // same car and circuit, new lights
+  for (const k in keys) keys[k] = false;
+  reset(); started = true; el("setup").hidden = true;
+}
+
+function showBoard() {
+  el("board").replaceChildren(...scores.map(x => {
+    const li = document.createElement("li");
+    li.textContent = x.name + " (" + x.cat + "): " + x.score;
+    return li;
+  }));
+}
+function record() {
+  scores.push({ name: el("player").value.trim() || "Player", cat: CATS[me][0], score: Math.floor(dist / 10) + bonus });
+  scores = scores.sort((a, b) => b.score - a.score).slice(0, 5);
+  try { localStorage.setItem("cometBoard", JSON.stringify(scores)); } catch (e) {}
+  showBoard();
+}
+
+function preview() {
+  const p = el("preview").getContext("2d");
+  p.clearRect(0, 0, 600, 400);
+  g = p; car(300, 340, 4.2, me, 0, el("kart").value, el("trim").value, el("helmet").value); g = main;
+}
+function pick(step) {
+  me = (me + step + CATS.length) % CATS.length;
+  const c = CATS[me];
+  el("kart").value = c[1]; el("trim").value = c[3]; el("helmet").value = c[1];
+  el("who").textContent = c[0] + " cat, " + c[4];
+  preview(); reset();
+}
+
+function useBoost() {
+  if (!started || result) return;
+  if (wait > 0) result = -3;
+  else if (!cool) { boostTime = 480; cool = 960; }
+}
+const KEY = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+document.onkeydown = e => {
+  if (!started || e.target.tagName === "INPUT") return;
+  if (e.key.toLowerCase() === "p") return callBox();
+  if (e.key.toLowerCase() === "c" && !e.repeat) return switchView();
+  if (e.key.toLowerCase() === "r" && !e.repeat) return restart();
+  if (KEY[e.key] || e.key === " ") e.preventDefault();
+  if (KEY[e.key]) { keys[KEY[e.key]] = true; aim = null; }
+  if (e.key === " " && !e.repeat) useBoost();
+};
+document.onkeyup = e => { if (KEY[e.key]) keys[KEY[e.key]] = false; };
+["left", "up", "down", "right"].forEach(id => {
+  const b = el(id);
+  b.onpointerdown = e => { b.releasePointerCapture(e.pointerId); keys[id] = true; };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => keys[id] = false;
+});
+function point(e) {
+  if (!started || wait > 0) return;          // no mouse control before lights out
+  const r = road.getBoundingClientRect();
+  aim = ((e.clientX - r.left) / r.width * 560 - 280) / 232;
+  if (!firstPerson) aim = Math.max(-1.25, Math.min(1.25, aim * 2));   // camera follows half way
+}
+road.onpointermove = point;
+road.onpointerdown = e => { if (wait > 0) return; point(e); if (e.pointerType === "mouse") useBoost(); };
+road.onpointerleave = road.onpointercancel = () => aim = null;
+el("boost").onclick = useBoost;
+el("box").onclick = e => { callBox(); e.target.blur(); };
+el("rematch").onclick = e => { restart(); e.target.blur(); };
+el("back").onclick = e => { reset(); el("setup").hidden = false; e.target.blur(); };
+el("cam").onclick = e => { switchView(); e.target.blur(); };
+el("restart").onclick = e => { restart(); e.target.blur(); };
+el("prev").onclick = () => pick(-1);
+el("next").onclick = () => pick(1);
+["kart", "trim", "helmet"].forEach(id => el(id).oninput = preview);
+el("track").onchange = () => reset();
+el("start").onclick = e => { reset(); started = true; el("setup").hidden = true; e.target.blur();
+  say("Radio check, check. Loud and clear."); log("Welcome to race day! " + driver() + " is on the grid, and the tension is huge!", true); };
+el("again").onclick = e => { reset(); el("setup").hidden = false; e.target.blur(); };
+
+showBoard();
+pick(0);
+let last = performance.now(), bank = 0, prev = null;
+function loop(now) {
+  bank += Math.min(100, now - last); last = now;
+  while (bank >= 16.6) {
+    prev = { dist, px, camX, z: rivals.map(r => r.z) };
+    update(); if (started) watch(); bank -= 16.6;
+  }
+  const real = { dist, px, camX, z: rivals.map(r => r.z) }, k = bank / 16.6;
+  if (prev && started && !result && !wait) {
+    const between = (a, b) => a + (b - a) * k;
+    dist = between(prev.dist, dist); px = between(prev.px, px); camX = between(prev.camX, camX);
+    rivals.forEach((r, i) => r.z = between(prev.z[i], r.z));
+  }
+  draw();
+  if (!el("results").hidden) drawPodium();
+  dist = real.dist; px = real.px; camX = real.camX; rivals.forEach((r, i) => r.z = real.z[i]);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+<script src="radio.js"></script>
+<script src="engineer.js"></script>
+<script src="widget.js"></script>
+</body>
+</html>

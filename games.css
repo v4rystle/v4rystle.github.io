@@ -1,0 +1,41 @@
+.folder {
+  position: relative;
+  width: min(420px, 100%);
+  height: 340px;
+  margin: 70px auto 30px;
+  background: #5A4036;              /* back of the folder */
+  border-radius: 0 18px 18px 18px;
+  animation: drift 3s ease-in-out infinite;
+}
+.tab {
+  position: absolute; top: -32px; left: 0;
+  width: 140px; height: 32px; line-height: 32px;
+  text-align: center; color: #FFF8E9;
+  background: #5A4036; border-radius: 14px 14px 0 0;
+}
+.file {
+  position: absolute; left: 7%; width: 86%; height: 170px;
+  box-sizing: border-box; padding: 18px;
+  text-align: center; font-size: 19px; text-decoration: none;
+  background: #FFF8E9; color: #17243A;
+  border-radius: 10px; box-shadow: 0 -3px 8px rgba(0,0,0,.3);
+  transition: transform .2s;
+}
+.one { top: 20px; }
+.two { top: 85px; background: #E8D8B8; }
+.file:hover, .file:focus { transform: translateY(-14px); }
+.flap {
+  position: absolute; bottom: 0; width: 100%; height: 185px;
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: #765548; color: #fff; font-size: 20px;
+  border-radius: 18px;
+}
+.flap::after {                       /* stitches */
+  content: ""; position: absolute; inset: 10px;
+  border: 3px dashed #E8D8B8; border-radius: 12px;
+}
+.light-mode .flap { background: #203B5A; }
+.light-mode .folder, .light-mode .tab { background: #17243A; }
+.folder:hover, .folder:focus-within { animation-play-state: paused; }
+@keyframes drift { 50% { transform: translateY(-12px); } }
