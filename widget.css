@@ -1,24 +1,66 @@
 .side-box {
   position: fixed;
-  right: 12px;
-  bottom: 12px;
+  right: 14px;
+  bottom: 88px;
   z-index: 100;
-  width: 170px;
-  padding: 12px;
+  width: 210px;
+  padding: 16px 12px;
   text-align: center;
-  background: #FFF8E9;
-  color: #17243A;
-  border: 3px dashed #765548;
-  border-radius: 14px;
+  font-family: "Roboto Mono", monospace;
+  background: #1f3a5a;
+  color: #fff8e9;
+  border: 3px solid #e8d8b8;
+  border-radius: 40px 40px 24px 24px;
 }
-#clock { font-size: 20px; }
-#date { font-size: 13px; margin-bottom: 8px; }
-#hi {
-  padding: 6px 18px;
-  border: 0;
-  border-radius: 20px;
-  background: #765548;
-  color: #fff;
+.side-box[hidden] { display: none; }
+
+/* cat ears */
+.side-box::before, .side-box::after {
+  content: "";
+  position: absolute;
+  top: -24px;
+  width: 44px;
+  height: 28px;
+  background: #e8d8b8;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.side-box::before { left: 20px; }
+.side-box::after { right: 20px; }
+
+.widget-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 101;
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  font-size: 30px;
+  background: #1f3a5a;
+  border: 3px solid #e8d8b8;
+  border-radius: 50%;
   cursor: pointer;
 }
-#welcome { font-size: 13px; }
+
+#clock { font-size: 24px; font-weight: bold; }
+#date { font-size: 11px; margin: 4px 0 12px; color: #e8d8b8; }
+#hi {
+  margin: 0;
+  padding: 7px 30px;
+  font-family: inherit;
+  background: #e8d8b8;
+  color: #1f3a5a;
+  border: 0;
+  border-radius: 30px;
+  cursor: pointer;
+}
+#welcome {
+  font-size: 12px;
+  margin: 10px 0 0;
+  padding: 8px;
+  background: #fff8e9;
+  color: #1f3a5a;
+  border-radius: 12px;
+}
+#welcome:empty { display: none; }
